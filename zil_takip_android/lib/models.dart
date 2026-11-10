@@ -161,6 +161,12 @@ class Holiday {
   bool ring;
   String? ringTime; // "HH:MM", yalnızca ring == true ise kullanılır
   String? ringSound;
+  // true ise bu tarihte normal zil programı ve namaz vakitleri de her
+  // zamanki gibi çalışmaya devam eder - [ring] ile eklenen özel zil, günün
+  // normal programını DEĞİL, ona ek olarak çalar (ör. 10 Kasım: saat
+  // 09:05'te siren + o günün normal ders zilleri). Varsayılan (false), eski
+  // davranışla aynıdır: tatil günü normal programı tamamen durdurur.
+  bool keepSchedule;
 
   Holiday({
     required this.date,
@@ -169,6 +175,7 @@ class Holiday {
     this.ring = false,
     this.ringTime,
     this.ringSound,
+    this.keepSchedule = false,
   });
 
   factory Holiday.fromJson(Map<String, dynamic> json) => Holiday(
@@ -178,6 +185,7 @@ class Holiday {
         ring: json['ring'] as bool? ?? false,
         ringTime: json['ring_time'] as String?,
         ringSound: json['ring_sound'] as String?,
+        keepSchedule: json['keep_schedule'] as bool? ?? false,
       );
 
   Map<String, dynamic> toJson() => {
@@ -187,6 +195,7 @@ class Holiday {
         'ring': ring,
         'ring_time': ringTime,
         'ring_sound': ringSound,
+        'keep_schedule': keepSchedule,
       };
 }
 

@@ -354,6 +354,7 @@ class _HolidayDialogState extends State<_HolidayDialog> {
   DateTime? _date;
   late bool _yearly;
   late bool _ring;
+  late bool _keepSchedule;
   late TimeOfDay _ringTime;
   String? _ringSound;
 
@@ -366,6 +367,7 @@ class _HolidayDialogState extends State<_HolidayDialog> {
     _date = existingDate != null ? DateTime.tryParse(existingDate) : null;
     _yearly = e?.yearly ?? false;
     _ring = e?.ring ?? false;
+    _keepSchedule = e?.keepSchedule ?? false;
     final existingRingTime = e?.ringTime;
     if (existingRingTime != null) {
       final parts = existingRingTime.split(':');
@@ -425,6 +427,7 @@ class _HolidayDialogState extends State<_HolidayDialog> {
           ring: _ring,
           ringTime: _ring ? _ringTimeText : null,
           ringSound: _ring ? _ringSound : null,
+          keepSchedule: _keepSchedule,
         ));
   }
 
@@ -470,11 +473,24 @@ class _HolidayDialogState extends State<_HolidayDialog> {
               title: const Text('Bu tarihte özel bir zil çalsın mı?'),
               subtitle: const Text(
                   'İşaretlemezseniz bu tarihte hiç zil çalmaz (klasik tatil '
-                  'günü). İşaretlerseniz normal program/namaz vakitleri yine '
-                  'çalmaz, ama aşağıda seçtiğiniz saatte tek seferlik özel '
-                  'bir zil çalar.'),
+                  'günü). İşaretlerseniz aşağıda seçtiğiniz saatte özel bir '
+                  'zil çalar - normal programın bu zille birlikte çalışıp '
+                  'çalışmayacağını aşağıdan ayarlayabilirsiniz.'),
               value: _ring,
               onChanged: (value) => setState(() => _ring = value ?? false),
+            ),
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: const Text('Bu günde normal ders zillerini de çalıştır'),
+              subtitle: const Text(
+                  'İşaretlemezseniz bu tarihte normal zil programı ve namaz '
+                  'vakitleri hiç çalışmaz (klasik tatil günü). İşaretlerseniz '
+                  'ikisi birlikte çalışır - ör. 10 Kasım\'da sabah 09:05\'te '
+                  'siren + o günün normal ders zilleri.'),
+              value: _keepSchedule,
+              onChanged: (value) =>
+                  setState(() => _keepSchedule = value ?? false),
             ),
             if (_ring) ...[
               const SizedBox(height: 8),

@@ -134,10 +134,14 @@ void onServiceStart(ServiceInstance service) async {
       if (holiday != null) {
         if (!holidayNoticeShown) {
           holidayNoticeShown = true;
-          log(holiday.ring
-              ? 'Bugün tatil (${holiday.label}) - normal program çalmayacak, '
-                  '${holiday.ringTime} saatinde özel zil çalacak.'
-              : 'Bugün tatil (${holiday.label}) - ziller çalmayacak.');
+          final parts = <String>[];
+          parts.add(holiday.keepSchedule
+              ? 'normal program yine çalışacak'
+              : 'normal program çalmayacak');
+          if (holiday.ring) {
+            parts.add('${holiday.ringTime} saatinde özel zil çalacak');
+          }
+          log('Bugün tatil (${holiday.label}) - ${parts.join(', ')}.');
         }
         final ringTime = holiday.ringTime;
         if (holiday.ring && ringTime != null && _isDue(ringTime, now)) {
@@ -153,7 +157,7 @@ void onServiceStart(ServiceInstance service) async {
                 success: played, error: played ? null : 'Çalınacak ses yok');
           }
         }
-        return;
+        if (!holiday.keepSchedule) return;
       }
 
       // Dart'ta DateTime.weekday: Pazartesi=1 ... Pazar=7. Python sürümüyle

@@ -244,9 +244,10 @@ class FridayOffsetDialog(tk.Toplevel):
 
 class HolidayDialog(tk.Toplevel):
     """Tatil günü ekleme/düzenleme penceresi. Varsayılan olarak bu tarihte
-    hiçbir zil çalmaz; "Bu tarihte özel bir zil çalsın mı?" işaretlenirse
-    normal program/namaz vakitleri yine çalmaz ama seçilen saatte tek
-    seferlik özel bir zil çalar."""
+    normal program durur ve hiçbir zil çalmaz; "Bu tarihte özel bir zil
+    çalsın mı?" işaretlenirse seçilen saatte özel bir zil çalar. "Bu günde
+    normal ders zillerini de çalıştır" işaretlenirse normal program özel
+    zille birlikte, kesintisiz devam eder."""
 
     def __init__(self, parent, holiday: Optional[dict] = None):
         super().__init__(parent)
@@ -264,6 +265,7 @@ class HolidayDialog(tk.Toplevel):
             else datetime.now().strftime("%d.%m.%Y"))
         self.label_var = tk.StringVar(value=holiday.get("label", ""))
         self.yearly_var = tk.BooleanVar(value=bool(holiday.get("yearly")))
+        self.keep_schedule_var = tk.BooleanVar(value=bool(holiday.get("keep_schedule")))
         self.ring_var = tk.BooleanVar(value=bool(holiday.get("ring")))
         self.ring_time_var = tk.StringVar(value=holiday.get("ring_time") or "09:00")
         ring_sound = holiday.get("ring_sound")
@@ -292,9 +294,9 @@ class HolidayDialog(tk.Toplevel):
         ttk.Checkbutton(self, text="Bu tarihte özel bir zil çalsın mı?",
                          variable=self.ring_var, command=self._update_ring_state).grid(
             row=5, column=0, columnspan=3, sticky="w", **pad)
-        ttk.Label(self, text="İşaretlemezseniz bu tarihte hiç zil çalmaz (klasik tatil günü).\n"
-                              "İşaretlerseniz normal program/namaz vakitleri yine çalmaz, ama\n"
-                              "aşağıdaki saatte tek seferlik özel bir zil çalar.",
+        ttk.Label(self, text="İşaretlemezseniz bu tarihte özel bir zil çalmaz. İşaretlerseniz\n"
+                              "aşağıdaki saatte özel bir zil çalar - normal programın bununla\n"
+                              "birlikte çalışıp çalışmayacağını aşağıdan ayarlayabilirsiniz.",
                   foreground="#666666", justify="left").grid(
             row=6, column=0, columnspan=3, sticky="w", padx=10)
 
@@ -314,8 +316,20 @@ class HolidayDialog(tk.Toplevel):
             foreground="#666666")
         self.ring_sound_hint.grid(row=9, column=0, columnspan=3, sticky="w", padx=10)
 
+        ttk.Separator(self, orient="horizontal").grid(
+            row=10, column=0, columnspan=3, sticky="we", padx=10, pady=(6, 2))
+        ttk.Checkbutton(self, text="Bu günde normal ders zillerini de çalıştır",
+                         variable=self.keep_schedule_var).grid(
+            row=11, column=0, columnspan=3, sticky="w", **pad)
+        ttk.Label(self, text="İşaretlemezseniz bu tarihte normal zil programı ve namaz\n"
+                              "vakitleri hiç çalışmaz (klasik tatil günü). İşaretlerseniz ikisi\n"
+                              "birlikte çalışır - ör. 10 Kasım'da sabah 09:05'te siren + o\n"
+                              "günün normal ders zilleri.",
+                  foreground="#666666", justify="left").grid(
+            row=12, column=0, columnspan=3, sticky="w", padx=10)
+
         btn_frame = ttk.Frame(self)
-        btn_frame.grid(row=10, column=0, columnspan=3, pady=10)
+        btn_frame.grid(row=13, column=0, columnspan=3, pady=10)
         ttk.Button(btn_frame, text="💾 Kaydet", style="Accent.TButton",
                    command=self._on_save).pack(side="left", padx=6)
         ttk.Button(btn_frame, text="İptal", command=self.destroy).pack(side="left", padx=6)
@@ -359,6 +373,7 @@ class HolidayDialog(tk.Toplevel):
             "ring": ring,
             "ring_time": ring_time if ring else None,
             "ring_sound": (self.ring_sound_var.get().strip() or None) if ring else None,
+            "keep_schedule": self.keep_schedule_var.get(),
         }
         self.destroy()
 
@@ -982,7 +997,9 @@ class ConfigTabsMixin:
         for i, holiday in enumerate(holidays):
             tag = "evenrow" if i % 2 == 0 else "oddrow"
             ring_text = f"{holiday.get('ring_time')} - {format_sound(holiday.get('ring_sound'))}" \
-                if holiday.get("ring") else "(Zil çalmaz)"
+                if holiday.get("ring") else "(Özel zil yok)"
+            if holiday.get("keep_schedule"):
+                ring_text += " + normal program"
             self.holidays_tree.insert("", "end", iid=holiday["date"], tags=(tag,), values=(
                 format_holiday_date(holiday.get("date", ""), bool(holiday.get("yearly"))),
                 holiday.get("label", ""), ring_text))
@@ -1159,7 +1176,7 @@ class RemoteSettingsWindow(tk.Toplevel, ConfigTabsMixin):
         self.holidays_tree.heading("ring", text="Özel Zil")
         self.holidays_tree.column("date", width=110, anchor="w")
         self.holidays_tree.column("label", width=300, anchor="w")
-        self.holidays_tree.column("ring", width=180, anchor="w")
+        self.holidays_tree.column("ring", width=230, anchor="w")
         self.holidays_tree.tag_configure("oddrow", background=ROW_ODD)
         self.holidays_tree.tag_configure("evenrow", background=ROW_EVEN)
         self.holidays_tree.pack(fill="both", expand=True, padx=8, pady=8)
@@ -1834,7 +1851,7 @@ class App(tk.Tk):
         self.holidays_tree.heading("ring", text="Özel Zil")
         self.holidays_tree.column("date", width=110, anchor="w")
         self.holidays_tree.column("label", width=300, anchor="w")
-        self.holidays_tree.column("ring", width=180, anchor="w")
+        self.holidays_tree.column("ring", width=230, anchor="w")
         self.holidays_tree.tag_configure("oddrow", background=ROW_ODD)
         self.holidays_tree.tag_configure("evenrow", background=ROW_EVEN)
         self.holidays_tree.pack(fill="both", expand=True, padx=8, pady=8)
@@ -2451,7 +2468,9 @@ class App(tk.Tk):
         for i, holiday in enumerate(holidays):
             tag = "evenrow" if i % 2 == 0 else "oddrow"
             ring_text = f"{holiday.get('ring_time')} - {format_sound(holiday.get('ring_sound'))}" \
-                if holiday.get("ring") else "(Zil çalmaz)"
+                if holiday.get("ring") else "(Özel zil yok)"
+            if holiday.get("keep_schedule"):
+                ring_text += " + normal program"
             self.holidays_tree.insert("", "end", iid=holiday["date"], tags=(tag,), values=(
                 format_holiday_date(holiday.get("date", ""), bool(holiday.get("yearly"))),
                 holiday.get("label", ""), ring_text))

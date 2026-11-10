@@ -408,7 +408,8 @@ class _GeneralTabState extends State<GeneralTab> {
                       ? '${holiday.date} • Özel zil: ${holiday.ringTime ?? '--:--'} '
                           '(${soundDisplayName(holiday.ringSound)})'
                       : holiday.date) +
-                  (holiday.yearly ? ' • Her yıl' : '')),
+                  (holiday.yearly ? ' • Her yıl' : '') +
+                  (holiday.keepSchedule ? ' • Zilleri de çalıştır' : '')),
               onTap: () => _editHoliday(holiday),
               trailing: IconButton(
                 icon: const Icon(Icons.delete_outline),

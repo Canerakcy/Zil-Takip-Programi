@@ -100,12 +100,16 @@ def default_config() -> dict[str, Any]:
         "minimize_to_tray": True,
         "start_with_windows": False,
         # {"date": "YYYY-AA-GG", "label": "...", "yearly": bool, "ring": bool,
-        #  "ring_time": "HH:MM"|None, "ring_sound": str|None} formatında.
+        #  "ring_time": "HH:MM"|None, "ring_sound": str|None,
+        #  "keep_schedule": bool} formatında.
         # "yearly" True ise yıl kısmı yok sayılır, sadece gün/ay her yıl
         # tekrar eder (scheduler.py'de eşleşme buna göre yapılır).
-        # "ring" False ise bu tarihte hiç zil çalmaz (klasik tatil günü);
-        # True ise normal program çalmaz ama ring_time'da ring_sound ile
-        # özel bir zil çalar.
+        # "ring" False ise bu tarihte özel bir zil çalmaz; True ise
+        # ring_time'da ring_sound ile özel bir zil çalar.
+        # "keep_schedule" False (varsayılan) ise bu tarihte normal zil
+        # programı/namaz vakitleri HİÇ çalışmaz (klasik tatil günü); True
+        # ise normal program da her zamanki gibi devam eder (özel zille
+        # birlikte) - ör. 10 Kasım: 09:05 siren + o günün normal zilleri.
         "holidays": [],
         # Yangın butonu için seçilen ses; None ise varsayılan ses kullanılır.
         "fire_button_sound": None,
