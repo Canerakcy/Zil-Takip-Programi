@@ -11,6 +11,10 @@
          servisinin özellikle bazı Android üreticilerinde (Samsung vb.) pil
          tasarrufu tarafından öldürülmesini önlemek için kritik. -->
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
+    <!-- Canlı konuşma: mikrofonu eşleşmiş bilgisayarın hoparlörüne aktarmak
+         için. Yalnızca uygulama ekrandayken ve düğmeye basılınca kullanılır. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <!-- Diğer FOREGROUND_SERVICE/RECEIVE_BOOT_COMPLETED/WAKE_LOCK izinleri ve
          servis/receiver bildirimleri flutter_background_service eklentisinin
          kendi AndroidManifest.xml'inden derleme sırasında birleştirilir. -->

@@ -360,7 +360,11 @@ Future<void> _setUpRemoteControl(
     try {
       final result =
           await remoteControl.sendCommand(peer, Map<String, dynamic>.from(rawCmd));
-      service.invoke('remote_command_result', {'request_id': requestId, 'result': result});
+      // Canlı konuşma, bilgisayarın az önce doğrulanan güncel adresini buradan öğrenir.
+      service.invoke('remote_command_result', {
+        'request_id': requestId,
+        'result': {...result, 'peer_ip': peer.lastKnownIp, 'peer_port': peer.controlPort},
+      });
     } catch (exc) {
       service.invoke(
           'remote_command_result', {'request_id': requestId, 'error': exc.toString()});

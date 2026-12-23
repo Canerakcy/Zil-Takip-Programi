@@ -9,6 +9,7 @@ import 'package:flutter_background_service/flutter_background_service.dart';
 import 'remote_bridge.dart';
 import 'remote_control.dart';
 import 'remote_settings_page.dart';
+import 'talk_controller.dart';
 
 class RemoteTab extends StatefulWidget {
   const RemoteTab({super.key});
@@ -24,11 +25,15 @@ class _RemoteTabState extends State<RemoteTab> {
   List<PairedDevice> _pairedDevices = [];
   bool _connecting = false;
   late final RemoteCommandBridge _bridge;
+  late final TalkController _talk;
 
   @override
   void initState() {
     super.initState();
     _bridge = RemoteCommandBridge();
+    _talk = TalkController(onError: (message) {
+      if (mounted) _showSnack(message);
+    });
     try {
       FlutterBackgroundService().on('pairing_code').listen((event) {
         final code = event?['code'] as String?;
@@ -67,6 +72,7 @@ class _RemoteTabState extends State<RemoteTab> {
   @override
   void dispose() {
     _codeController.dispose();
+    _talk.dispose();
     _bridge.dispose();
     super.dispose();
   }
@@ -165,6 +171,37 @@ class _RemoteTabState extends State<RemoteTab> {
     } catch (exc) {
       if (mounted) _showSnack("'${peer.name}' cihazına ulaşılamadı: $exc");
     }
+  }
+
+  /// Bir dokunuş konuşmayı başlatır, ikincisi bitirir.
+  Widget _talkButton(PairedDevice peer) {
+    return ListenableBuilder(
+      listenable: _talk,
+      builder: (context, _) {
+        final mine = _talk.peerId == peer.peerId;
+        final live = mine && _talk.state == TalkState.live;
+        final seconds = _talk.elapsed.inSeconds;
+        final time = '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+        return SizedBox(
+          width: double.infinity,
+          height: 56,
+          child: FilledButton.icon(
+            style: live ? FilledButton.styleFrom(backgroundColor: Colors.red.shade700) : null,
+            onPressed: mine
+                ? _talk.stop
+                : _talk.state == TalkState.idle
+                    ? () => _talk.start(peer, () => _bridge.send(peer.peerId, {'cmd': 'ping'}))
+                    : null,
+            icon: Icon(live ? Icons.stop : Icons.mic),
+            label: Text(live
+                ? 'Yayındasınız $time, bitirmek için dokunun'
+                : mine
+                    ? 'Bağlanıyor, vazgeçmek için dokunun'
+                    : 'Hoparlörden konuş'),
+          ),
+        );
+      },
+    );
   }
 
   void _openSettings(PairedDevice peer) {
@@ -281,40 +318,48 @@ class _RemoteTabState extends State<RemoteTab> {
           ),
         for (final peer in _pairedDevices)
           Card(
-            child: ListTile(
-              title: Text(peer.name),
-              subtitle: const Text('Eşleşmiş cihaz'),
-              onTap: () => _openSettings(peer),
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.notifications_active),
-                    tooltip: 'Zili Çal',
-                    onPressed: () => _ringDevice(peer),
+            child: Column(
+              children: [
+                ListTile(
+                  title: Text(peer.name),
+                  subtitle: const Text('Eşleşmiş cihaz'),
+                  onTap: () => _openSettings(peer),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.notifications_active),
+                        tooltip: 'Zili Çal',
+                        onPressed: () => _ringDevice(peer),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.local_fire_department, color: Colors.red),
+                        tooltip: 'Yangın Butonu',
+                        onPressed: () => _fireButtonDevice(peer),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.stop_circle_outlined),
+                        tooltip: 'Durdur',
+                        onPressed: () => _stopDevice(peer),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.settings_outlined),
+                        tooltip: 'Ayarları Görüntüle/Değiştir',
+                        onPressed: () => _openSettings(peer),
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Kaldır',
+                        onPressed: () => _removeDevice(peer),
+                      ),
+                    ],
                   ),
-                  IconButton(
-                    icon: const Icon(Icons.local_fire_department, color: Colors.red),
-                    tooltip: 'Yangın Butonu',
-                    onPressed: () => _fireButtonDevice(peer),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.stop_circle_outlined),
-                    tooltip: 'Durdur',
-                    onPressed: () => _stopDevice(peer),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.settings_outlined),
-                    tooltip: 'Ayarları Görüntüle/Değiştir',
-                    onPressed: () => _openSettings(peer),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.delete_outline),
-                    tooltip: 'Kaldır',
-                    onPressed: () => _removeDevice(peer),
-                  ),
-                ],
-              ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: _talkButton(peer),
+                ),
+              ],
             ),
           ),
       ],
