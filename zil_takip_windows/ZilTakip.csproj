@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <FodyGenerateXsd>false</FodyGenerateXsd>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>ZilTakip</RootNamespace>
+    <AssemblyName>CeselsanZilTakip</AssemblyName>
+    <Version>2.1.0</Version>
+    <Company>Ceselsan</Company>
+    <Product>Ceselsan Zil Takip Programı</Product>
+    <AssemblyTitle>Ceselsan Zil Takip Programı</AssemblyTitle>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <EmbeddedResource Include="app.ico" LogicalName="app.ico" />
+    <Reference Include="System.Net.Http" />
+    <PackageReference Include="NAudio" Version="2.2.1" />
+    <PackageReference Include="NAudio.Vorbis" Version="1.5.0" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <!-- Kütüphaneleri exe'nin içine gömer: kullanıcıya tek dosya gider. -->
+    <PackageReference Include="Costura.Fody" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
